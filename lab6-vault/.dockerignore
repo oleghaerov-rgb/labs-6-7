@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!requirements.txt
+!manage.py
+!check_vault.py
+!config/
+!config/*.py
+**/__pycache__/

@@ -1,0 +1,28 @@
+name: lab6-django-vault
+services:
+  vault:
+    image: hashicorp/vault:1.21.2
+    entrypoint: ["sh", "/opt/vault.sh"]
+    volumes:
+      - ./vault.sh:/opt/vault.sh:ro
+      - vault_tokens:/tokens
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/ready && VAULT_ADDR=http://127.0.0.1:8200 vault status >/dev/null"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    environment:
+      DJANGO_USE_VAULT: "1"
+      VAULT_ADDR: http://vault:8200
+      VAULT_TOKEN_FILE: /run/vault/api
+    volumes:
+      - vault_tokens:/run/vault:ro
+    depends_on:
+      vault:
+        condition: service_healthy
+
+volumes:
+  vault_tokens:
